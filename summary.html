@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Summarize — Académia</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .summary-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--paper-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--paper-warm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .panel-body { padding: 24px; }
+
+    /* Tabs */
+    .input-tabs {
+      display: flex;
+      gap: 0;
+      background: var(--paper-warm);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      margin-bottom: 16px;
+    }
+
+    .input-tab {
+      flex: 1;
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      border-radius: calc(var(--radius-md) - 2px);
+      cursor: pointer;
+      transition: all var(--transition);
+      border: none;
+      background: transparent;
+    }
+
+    .input-tab.active {
+      background: var(--paper-card);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .form-textarea-lg {
+      width: 100%;
+      min-height: 280px;
+      padding: 16px;
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      color: var(--ink);
+      line-height: 1.7;
+      resize: vertical;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+
+    .form-textarea-lg:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(26,79,214,0.1);
+      background: var(--paper-card);
+    }
+
+    .char-count {
+      text-align: right;
+      font-size: 0.75rem;
+      color: var(--ink-ghost);
+      margin-top: 6px;
+    }
+
+    .options-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+
+    .option-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all var(--transition);
+      background: transparent;
+    }
+
+    .option-chip.selected {
+      border-color: var(--blue);
+      background: var(--blue-pale);
+      color: var(--blue);
+    }
+
+    .option-chip:hover { border-color: var(--blue-light); color: var(--blue); }
+
+    /* Output panel */
+    .summary-output {
+      min-height: 400px;
+    }
+
+    .output-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 380px;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .output-placeholder-icon {
+      width: 64px;
+      height: 64px;
+      background: var(--paper-warm);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+    }
+
+    .output-placeholder p {
+      font-size: 0.875rem;
+      color: var(--ink-ghost);
+      max-width: 240px;
+    }
+
+    .summary-text {
+      display: none;
+      padding: 0;
+    }
+
+    .summary-section {
+      margin-bottom: 20px;
+    }
+
+    .summary-section-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    .summary-section p {
+      font-size: 0.9rem;
+      line-height: 1.75;
+      color: var(--ink-soft);
+    }
+
+    .summary-bullet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .summary-bullet-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.875rem;
+      color: var(--ink-soft);
+      line-height: 1.65;
+    }
+
+    .bullet-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Output actions bar */
+    .output-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Loading overlay inside panel */
+    .panel-loading {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 380px;
+      gap: 14px;
+    }
+
+    /* Tips sidebar */
+    .tips-panel {
+      background: var(--paper-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    .tips-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+
+    .tip-item {
+      display: flex;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      line-height: 1.55;
+    }
+
+    .tip-num {
+      font-weight: 700;
+      color: var(--blue);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 900px) {
+      .summary-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- Sidebar (same as dashboard) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-mark">A</div>
+          Académia
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">Workspace</span>
+        <a href="dashboard.html" class="nav-item">
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>
+          Dashboard
+        </a>
+        <a href="summary.html" class="nav-item active">
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></span>
+          Summarize
+        </a>
+        <a href="quiz.html" class="nav-item">
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+          Generate Quiz
+        </a>
+        <a href="resources.html" class="nav-item">
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          Resources
+          <span class="nav-item-badge">3</span>
+        </a>
+        <span class="nav-section-label">History</span>
+        <a href="history.html" class="nav-item">
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/></svg></span>
+          History
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar">AB</div>
+          <div class="user-info">
+            <div class="user-name">Ahmed Ben Ali</div>
+            <div class="user-role">Computer Science, L2</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <div class="main-content">
+      <header class="app-header">
+        <div class="app-header-left">
+          <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+          <h2>Summarize</h2>
+          <p>Transform your notes into concise summaries</p>
+        </div>
+        <div class="header-actions">
+          <a href="dashboard.html" class="btn btn-secondary btn-sm">← Dashboard</a>
+        </div>
+      </header>
+
+      <div class="page-body">
+
+        <div class="summary-layout">
+
+          <!-- Left: Input -->
+          <div>
+            <div class="panel fade-in">
+              <div class="panel-header">
+                <div class="panel-title">📄 Content Input</div>
+                <span class="badge badge-blue">Step 1</span>
+              </div>
+              <div class="panel-body">
+
+                <div class="input-tabs">
+                  <button class="input-tab active" onclick="switchTab('text')">✏️ Paste Text</button>
+                  <button class="input-tab" onclick="switchTab('upload')">📎 Upload File</button>
+                </div>
+
+                <!-- Text tab -->
+                <div class="tab-content active" id="tab-text">
+                  <textarea
+                    class="form-textarea-lg"
+                    id="lesson-input"
+                    placeholder="Paste your lecture notes, textbook excerpt, or any course material here…"
+                    oninput="updateCharCount()"
+                  ></textarea>
+                  <div class="char-count"><span id="char-count">0</span> characters</div>
+                </div>
+
+                <!-- Upload tab -->
+                <div class="tab-content" id="tab-upload">
+                  <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+                    <div class="upload-zone-icon">📁</div>
+                    <p><strong>Click to upload</strong> or drag &amp; drop</p>
+                    <span>Supports TXT, PDF text (max 10MB)</span>
+                    <input type="file" id="file-input" accept=".txt,.pdf" style="display:none" onchange="handleFile(this)" />
+                  </div>
+                </div>
+
+                <div class="options-row">
+                  <span style="font-size:0.8rem;color:var(--ink-muted);font-weight:500;">Length:</span>
+                  <button class="option-chip" onclick="selectChip(this,'length')">Brief</button>
+                  <button class="option-chip selected" onclick="selectChip(this,'length')">Standard</button>
+                  <button class="option-chip" onclick="selectChip(this,'length')">Detailed</button>
+                </div>
+
+                <div class="options-row" style="margin-top:0">
+                  <span style="font-size:0.8rem;color:var(--ink-muted);font-weight:500;">Format:</span>
+                  <button class="option-chip selected" onclick="selectChip(this,'format')">Paragraphs</button>
+                  <button class="option-chip" onclick="selectChip(this,'format')">Bullet Points</button>
+                </div>
+
+                <button class="btn btn-primary btn-full mt-16" id="gen-btn" onclick="generateSummary()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  Generate Summary
+                </button>
+
+              </div>
+            </div>
+
+            <div class="tips-panel fade-in fade-in-delay-1">
+              <div class="tips-title">💡 Tips for better results</div>
+              <div class="tip-item"><span class="tip-num">1.</span> Include complete sentences — avoid bullet fragments</div>
+              <div class="tip-item"><span class="tip-num">2.</span> Paste 200–3000 words for optimal summaries</div>
+              <div class="tip-item"><span class="tip-num">3.</span> Use "Detailed" mode for complex technical content</div>
+            </div>
+          </div>
+
+          <!-- Right: Output -->
+          <div class="panel fade-in fade-in-delay-1" id="output-panel">
+            <div class="panel-header">
+              <div class="panel-title">✨ Summary Output</div>
+              <div class="output-actions" id="output-actions" style="display:none;">
+                <button class="btn btn-secondary btn-sm" onclick="copyText()">📋 Copy</button>
+                <button class="btn btn-secondary btn-sm">💾 Save</button>
+              </div>
+            </div>
+
+            <div class="panel-body summary-output">
+
+              <!-- Placeholder -->
+              <div class="output-placeholder" id="output-placeholder">
+                <div class="output-placeholder-icon">📝</div>
+                <h3 style="font-size:1.05rem;font-family:var(--font-body);">No summary yet</h3>
+                <p>Paste your course content on the left and click "Generate Summary" to get started.</p>
+              </div>
+
+              <!-- Loading -->
+              <div class="panel-loading" id="output-loading">
+                <div class="spinner"></div>
+                <p class="spinner-text">Analyzing your content…</p>
+              </div>
+
+              <!-- Result -->
+              <div class="summary-text" id="summary-result">
+                <div class="summary-section">
+                  <div class="summary-section-title">Overview</div>
+                  <p>Database Management Systems (DBMS) provide a structured way to store, retrieve, and manage data. Chapter 4 focuses on the relational model, which organizes data into tables (relations) where each row represents a tuple and each column an attribute.</p>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="summary-section">
+                  <div class="summary-section-title">Key Concepts</div>
+                  <ul class="summary-bullet-list">
+                    <li><span class="bullet-dot"></span>A <strong>relation</strong> is a set of tuples sharing the same attributes, similar to a table in SQL.</li>
+                    <li><span class="bullet-dot"></span><strong>Primary keys</strong> uniquely identify each tuple; <strong>foreign keys</strong> establish links between relations.</li>
+                    <li><span class="bullet-dot"></span>The <strong>relational algebra</strong> includes operations: Selection (σ), Projection (π), Union, Intersection, and Join (⋈).</li>
+                    <li><span class="bullet-dot"></span><strong>Normalization</strong> (1NF → 2NF → 3NF → BCNF) removes data redundancy and prevents anomalies.</li>
+                  </ul>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="summary-section">
+                  <div class="summary-section-title">Important Takeaways</div>
+                  <p>Understanding the relational model is essential before working with SQL queries. Focus on mastering JOIN types (INNER, LEFT, RIGHT, FULL) and normalization forms — these are heavily tested in exams and applied in every real-world database project.</p>
+                </div>
+
+                <div style="background:var(--blue-pale);border:1px solid var(--blue-light);border-radius:var(--radius-md);padding:14px 16px;margin-top:20px;display:flex;align-items:center;gap:10px;">
+                  <span>🎯</span>
+                  <span style="font-size:0.85rem;color:var(--blue);font-weight:500;">Ready to test yourself? <a href="quiz.html" style="text-decoration:underline;">Generate a quiz</a> from this content.</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll('.input-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('tab-' + tab).classList.add('active');
+    }
+
+    function updateCharCount() {
+      const n = document.getElementById('lesson-input').value.length;
+      document.getElementById('char-count').textContent = n.toLocaleString();
+    }
+
+    function selectChip(el, group) {
+      el.closest('.options-row').querySelectorAll('.option-chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function handleFile(input) {
+      if (input.files[0]) {
+        document.querySelector('.upload-zone p').innerHTML = `<strong>${input.files[0].name}</strong> selected`;
+      }
+    }
+
+    function generateSummary() {
+      const btn = document.getElementById('gen-btn');
+      const placeholder = document.getElementById('output-placeholder');
+      const loading = document.getElementById('output-loading');
+      const result = document.getElementById('summary-result');
+      const actions = document.getElementById('output-actions');
+
+      placeholder.style.display = 'none';
+      result.style.display = 'none';
+      loading.style.display = 'flex';
+
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner spinner-sm" style="border-color:rgba(255,255,255,0.3);border-top-color:#fff;"></div> Generating…';
+
+      setTimeout(() => {
+        loading.style.display = 'none';
+        result.style.display = 'block';
+        actions.style.display = 'flex';
+        btn.disabled = false;
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Regenerate';
+      }, 2000);
+    }
+
+    function copyText() {
+      navigator.clipboard.writeText(document.getElementById('summary-result').innerText)
+        .then(() => showToast('✓ Summary copied to clipboard'));
+    }
+
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('open');
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('open');
+    }
+  </script>
+</body>
+</html>

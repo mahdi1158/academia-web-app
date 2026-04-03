@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Académia</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .welcome-banner {
+      background: linear-gradient(120deg, var(--ink) 0%, #1e2b5e 100%);
+      border-radius: var(--radius-xl);
+      padding: 36px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-banner::before {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 300px;
+      right: -60px;
+      top: -60px;
+      background: radial-gradient(ellipse, rgba(26,79,214,0.3) 0%, transparent 65%);
+      border-radius: 50%;
+    }
+
+    .welcome-banner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .welcome-text { position: relative; z-index: 1; }
+
+    .welcome-greeting {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 8px;
+    }
+
+    .welcome-text h2 {
+      font-size: 1.6rem;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .welcome-text p {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.9rem;
+    }
+
+    .welcome-actions { position: relative; z-index: 1; display: flex; gap: 10px; flex-shrink: 0; }
+
+    .btn-glow {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 0 24px rgba(26,79,214,0.5);
+    }
+
+    .btn-glow:hover {
+      box-shadow: 0 0 36px rgba(26,79,214,0.7);
+      transform: translateY(-1px);
+    }
+
+    /* ── Quick actions ── */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    .quick-card {
+      background: var(--paper-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quick-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-3px);
+      border-color: var(--blue-light);
+    }
+
+    .quick-card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .q-blue  { background: var(--blue-pale); }
+    .q-green { background: #eaf7f1; }
+    .q-warm  { background: var(--accent-soft); }
+    .q-gray  { background: var(--paper-warm); }
+
+    .quick-card-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .quick-card-desc {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    /* ── Main grid ── */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+    }
+
+    /* ── Recent activity ── */
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      transition: background var(--transition);
+      cursor: pointer;
+    }
+
+    .activity-item:last-child { border-bottom: none; }
+
+    .activity-item:hover { background: var(--paper-warm); margin: 0 -18px; padding: 16px 18px; border-radius: var(--radius-md); }
+
+    .activity-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .activity-body { flex: 1; min-width: 0; }
+    .activity-title { font-size: 0.9rem; font-weight: 500; color: var(--ink); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .activity-meta  { font-size: 0.78rem; color: var(--ink-ghost); }
+
+    .activity-arrow {
+      color: var(--ink-ghost);
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+
+    /* ── Right column ── */
+    .tip-card {
+      background: var(--blue-pale);
+      border: 1px solid var(--blue-light);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .tip-card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .tip-card p {
+      font-size: 0.875rem;
+      color: var(--ink-soft);
+      line-height: 1.65;
+    }
+
+    /* Progress card */
+
+    .progress-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progress-item:last-child { border-bottom: none; }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.875rem;
+    }
+
+    .progress-label { font-weight: 500; color: var(--ink); }
+    .progress-pct   { font-size: 0.8rem; color: var(--ink-muted); font-weight: 500; }
+
+    .progress-bar {
+      height: 5px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--blue);
+      transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .progress-fill-green { background: var(--success); }
+    .progress-fill-warm  { background: var(--accent); }
+
+    @media (max-width: 1024px) {
+      .quick-actions { grid-template-columns: repeat(2, 1fr); }
+      .dash-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .welcome-banner { flex-direction: column; text-align: center; align-items: center; }
+      .welcome-actions { flex-wrap: wrap; justify-content: center; }
+      .quick-actions { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-mark">A</div>
+          Académia
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">Workspace</span>
+
+        <a href="dashboard.html" class="nav-item active">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </span>
+          Dashboard
+        </a>
+
+        <a href="summary.html" class="nav-item">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </span>
+          Summarize
+        </a>
+
+        <a href="quiz.html" class="nav-item">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </span>
+          Generate Quiz
+        </a>
+
+        <a href="resources.html" class="nav-item">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+          Resources
+          <span class="nav-item-badge">3</span>
+        </a>
+
+        <span class="nav-section-label">History</span>
+
+        <a href="history.html" class="nav-item">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/></svg>
+          </span>
+          History
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar">AB</div>
+          <div class="user-info">
+            <div class="user-name">Ahmed Ben Ali</div>
+            <div class="user-role">Computer Science, L2</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Overlay -->
+    <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <!-- Main -->
+    <div class="main-content">
+      <header class="app-header">
+        <div class="app-header-left">
+          <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+          <h2>Dashboard</h2>
+          <p>Thursday, 10 April 2025</p>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" title="Notifications" style="position:relative;">
+            🔔
+            <span class="notif-dot"></span>
+          </button>
+          <button class="icon-btn" title="Settings">⚙</button>
+          <a href="login.html" class="btn btn-secondary btn-sm">Log out</a>
+        </div>
+      </header>
+
+      <div class="page-body">
+
+        <!-- Welcome Banner -->
+        <div class="welcome-banner fade-in">
+          <div class="welcome-text">
+            <div class="welcome-greeting">👋 Good morning</div>
+            <h2>Ready to study, Ahmed?</h2>
+            <p>You have 2 pending quizzes and 3 new faculty resources.</p>
+          </div>
+          <div class="welcome-actions">
+            <a href="summary.html" class="btn btn-glow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              New Summary
+            </a>
+            <a href="quiz.html" class="btn btn-secondary">Take a Quiz</a>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row fade-in fade-in-delay-1">
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-blue">📝</div>
+            <div class="stat-info">
+              <div class="stat-number">14</div>
+              <div class="stat-label">Summaries generated</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-green">🧠</div>
+            <div class="stat-info">
+              <div class="stat-number">8</div>
+              <div class="stat-label">Quizzes completed</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-warm">🔗</div>
+            <div class="stat-info">
+              <div class="stat-number">23</div>
+              <div class="stat-label">Resources accessed</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-gray">⭐</div>
+            <div class="stat-info">
+              <div class="stat-number">76%</div>
+              <div class="stat-label">Avg. quiz score</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main content grid -->
+        <div class="dash-grid fade-in fade-in-delay-2">
+
+          <!-- Left: Recent activity -->
+          <div class="card-flat">
+            <div class="section-header">
+              <h2>Recent Activity</h2>
+              <a href="history.html" class="btn btn-ghost btn-sm">View all</a>
+            </div>
+
+            <div class="activity-list">
+              <div class="activity-item">
+                <div class="activity-icon q-blue">📄</div>
+                <div class="activity-body">
+                  <div class="activity-title">Database Management Systems — Chapter 4</div>
+                  <div class="activity-meta">Summary · 2 hours ago</div>
+                </div>
+                <span class="activity-arrow">›</span>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon q-green">🧠</div>
+                <div class="activity-body">
+                  <div class="activity-title">Algorithms & Data Structures Quiz</div>
+                  <div class="activity-meta">Quiz · Score: 8/10 · Yesterday</div>
+                </div>
+                <span class="activity-arrow">›</span>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon q-blue">📄</div>
+                <div class="activity-body">
+                  <div class="activity-title">Operating Systems — Process Scheduling</div>
+                  <div class="activity-meta">Summary · 2 days ago</div>
+                </div>
+                <span class="activity-arrow">›</span>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon q-warm">🔗</div>
+                <div class="activity-body">
+                  <div class="activity-title">Prof. Karim's Linear Algebra Notes</div>
+                  <div class="activity-meta">Resource accessed · 3 days ago</div>
+                </div>
+                <span class="activity-arrow">›</span>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon q-green">🧠</div>
+                <div class="activity-body">
+                  <div class="activity-title">Networking Fundamentals Quiz</div>
+                  <div class="activity-meta">Quiz · Score: 6/10 · 4 days ago</div>
+                </div>
+                <span class="activity-arrow">›</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Tips + Progress -->
+          <div>
+            <div class="tip-card">
+              <div class="tip-card-header">
+                <span>💡</span> Study Tip
+              </div>
+              <p>Try the <strong>active recall</strong> technique: generate a quiz <em>before</em> reading your summary to identify knowledge gaps first.</p>
+            </div>
+
+            <div class="card-flat">
+              <div class="section-header" style="margin-bottom:8px;">
+                <h3>Subject Progress</h3>
+              </div>
+
+              <div class="progress-item">
+                <div class="progress-row">
+                  <span class="progress-label">Database Systems</span>
+                  <span class="progress-pct">78%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:78%"></div>
+                </div>
+              </div>
+
+              <div class="progress-item">
+                <div class="progress-row">
+                  <span class="progress-label">Algorithms</span>
+                  <span class="progress-pct">61%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill progress-fill-green" style="width:61%"></div>
+                </div>
+              </div>
+
+              <div class="progress-item">
+                <div class="progress-row">
+                  <span class="progress-label">Operating Systems</span>
+                  <span class="progress-pct">45%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill progress-fill-warm" style="width:45%"></div>
+                </div>
+              </div>
+
+              <div class="progress-item">
+                <div class="progress-row">
+                  <span class="progress-label">Networking</span>
+                  <span class="progress-pct">30%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:30%; background: var(--ink-ghost);"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Quick actions -->
+        <div class="page-section mt-32 fade-in fade-in-delay-3">
+          <div class="section-header">
+            <h2>Quick Actions</h2>
+          </div>
+          <div class="quick-actions">
+            <a href="summary.html" class="quick-card">
+              <div class="quick-card-icon q-blue">📚</div>
+              <div>
+                <div class="quick-card-title">Summarize Notes</div>
+                <div class="quick-card-desc">Paste lesson text and get an instant summary</div>
+              </div>
+            </a>
+            <a href="quiz.html" class="quick-card">
+              <div class="quick-card-icon q-green">🎯</div>
+              <div>
+                <div class="quick-card-title">Generate Quiz</div>
+                <div class="quick-card-desc">Test your knowledge with AI-generated MCQs</div>
+              </div>
+            </a>
+            <a href="resources.html" class="quick-card">
+              <div class="quick-card-icon q-warm">📖</div>
+              <div>
+                <div class="quick-card-title">Browse Resources</div>
+                <div class="quick-card-desc">3 new materials from your faculty</div>
+              </div>
+            </a>
+            <a href="history.html" class="quick-card">
+              <div class="quick-card-icon q-gray">🕐</div>
+              <div>
+                <div class="quick-card-title">View History</div>
+                <div class="quick-card-desc">Revisit past summaries and quiz results</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('open');
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('open');
+    }
+  </script>
+</body>
+</html>

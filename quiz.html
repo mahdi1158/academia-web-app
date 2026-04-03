@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generate Quiz — Académia</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .quiz-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--paper-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--paper-warm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .panel-body { padding: 24px; }
+
+    .form-textarea-md {
+      width: 100%;
+      min-height: 180px;
+      padding: 14px 16px;
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      color: var(--ink);
+      line-height: 1.65;
+      resize: vertical;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+
+    .form-textarea-md:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(26,79,214,0.1);
+      background: var(--paper-card);
+    }
+
+    .option-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .option-chip {
+      padding: 6px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all var(--transition);
+      background: transparent;
+    }
+
+    .option-chip.selected {
+      border-color: var(--blue);
+      background: var(--blue-pale);
+      color: var(--blue);
+    }
+
+    .option-chip:hover { border-color: var(--blue-light); color: var(--blue); }
+
+    .count-picker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      width: fit-content;
+    }
+
+    .count-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--border);
+      background: var(--paper-card);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--ink-muted);
+      transition: all var(--transition);
+    }
+
+    .count-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .count-value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+      min-width: 24px;
+      text-align: center;
+    }
+
+    /* ── Quiz area ── */
+    .quiz-output-area {
+      min-height: 480px;
+    }
+
+    .quiz-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 460px;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .quiz-placeholder-icon {
+      width: 72px;
+      height: 72px;
+      background: var(--paper-warm);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+    }
+
+    .quiz-placeholder p {
+      font-size: 0.875rem;
+      color: var(--ink-ghost);
+      max-width: 260px;
+    }
+
+    .quiz-questions { display: none; }
+
+    .quiz-progress-bar {
+      background: var(--border);
+      height: 4px;
+      border-radius: 2px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 2px;
+      transition: width 0.5s ease;
+    }
+
+    .quiz-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .quiz-score-pill {
+      background: var(--blue-pale);
+      border: 1px solid var(--blue-light);
+      border-radius: 100px;
+      padding: 4px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--blue);
+    }
+
+    /* Quiz question */
+    .quiz-q {
+      background: var(--paper-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 14px;
+      transition: border-color var(--transition);
+    }
+
+    .quiz-q.answered { border-color: var(--blue-light); }
+
+    .question-num {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    .question-txt {
+      font-size: 0.975rem;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .opts { display: flex; flex-direction: column; gap: 8px; }
+
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+      background: var(--paper);
+      user-select: none;
+    }
+
+    .opt:hover:not(.locked) {
+      border-color: var(--blue);
+      background: var(--blue-pale);
+      color: var(--ink);
+    }
+
+    .opt.selected { border-color: var(--blue); background: var(--blue-light); color: var(--blue); font-weight: 500; }
+    .opt.correct  { border-color: var(--success); background: #eaf7f1; color: var(--success); font-weight: 500; }
+    .opt.wrong    { border-color: #c42b2b; background: #fdf0f0; color: #c42b2b; }
+    .opt.locked   { cursor: default; }
+
+    .opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      color: var(--ink-ghost);
+    }
+
+    .opt.selected .opt-letter,
+    .opt.correct  .opt-letter,
+    .opt.wrong    .opt-letter { color: currentColor; }
+
+    .quiz-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .result-card {
+      display: none;
+      background: var(--paper-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      text-align: center;
+    }
+
+    .result-score-ring {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: conic-gradient(var(--blue) 0% var(--pct), var(--border) var(--pct) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+
+    .result-score-inner {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: var(--paper-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      font-family: var(--font-display);
+      color: var(--ink);
+    }
+
+    .panel-loading {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 460px;
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .quiz-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><div class="sidebar-logo-mark">A</div>Académia</div>
+      </div>
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">Workspace</span>
+        <a href="dashboard.html" class="nav-item"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>Dashboard</a>
+        <a href="summary.html" class="nav-item"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>Summarize</a>
+        <a href="quiz.html" class="nav-item active"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>Generate Quiz</a>
+        <a href="resources.html" class="nav-item"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>Resources<span class="nav-item-badge">3</span></a>
+        <span class="nav-section-label">History</span>
+        <a href="history.html" class="nav-item"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/></svg></span>History</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar">AB</div>
+          <div class="user-info"><div class="user-name">Ahmed Ben Ali</div><div class="user-role">Computer Science, L2</div></div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <div class="main-content">
+      <header class="app-header">
+        <div class="app-header-left">
+          <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+          <h2>Generate Quiz</h2>
+          <p>Create multiple-choice questions from any lesson</p>
+        </div>
+        <div class="header-actions">
+          <a href="dashboard.html" class="btn btn-secondary btn-sm">← Dashboard</a>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="quiz-layout">
+
+          <!-- Left: Config panel -->
+          <div class="panel fade-in">
+            <div class="panel-header">
+              <div class="panel-title">⚙️ Quiz Settings</div>
+            </div>
+            <div class="panel-body">
+
+              <div class="form-group mb-16">
+                <label class="form-label">Topic or Lesson Content</label>
+                <textarea
+                  class="form-textarea-md"
+                  id="quiz-input"
+                  placeholder="Enter a topic (e.g. 'Relational algebra') or paste lesson text for context-based questions…"
+                ></textarea>
+              </div>
+
+              <div class="form-group mb-16">
+                <label class="form-label" style="margin-bottom:8px;">Difficulty Level</label>
+                <div class="option-chips">
+                  <button class="option-chip" onclick="selectChip(this)">Easy</button>
+                  <button class="option-chip selected" onclick="selectChip(this)">Medium</button>
+                  <button class="option-chip" onclick="selectChip(this)">Hard</button>
+                  <button class="option-chip" onclick="selectChip(this)">Mixed</button>
+                </div>
+              </div>
+
+              <div class="form-group mb-16">
+                <label class="form-label" style="margin-bottom:8px;">Number of Questions</label>
+                <div class="count-picker">
+                  <button class="count-btn" onclick="changeCount(-1)">−</button>
+                  <span class="count-value" id="count-val">5</span>
+                  <button class="count-btn" onclick="changeCount(1)">+</button>
+                </div>
+              </div>
+
+              <div class="form-group mb-16">
+                <label class="form-label" style="margin-bottom:8px;">Question Type</label>
+                <div class="option-chips">
+                  <button class="option-chip selected" onclick="selectChip(this)">4 Options</button>
+                  <button class="option-chip" onclick="selectChip(this)">True / False</button>
+                </div>
+              </div>
+
+              <button class="btn btn-primary btn-full" id="gen-quiz-btn" onclick="generateQuiz()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                Generate Quiz
+              </button>
+
+            </div>
+          </div>
+
+          <!-- Right: Quiz area -->
+          <div>
+
+            <!-- Placeholder -->
+            <div class="panel fade-in fade-in-delay-1" id="quiz-placeholder-panel">
+              <div class="panel-header">
+                <div class="panel-title">🧠 Quiz Area</div>
+              </div>
+              <div class="panel-body quiz-output-area">
+                <div class="quiz-placeholder">
+                  <div class="quiz-placeholder-icon">🎯</div>
+                  <h3 style="font-size:1.05rem;font-family:var(--font-body);">No quiz generated yet</h3>
+                  <p>Configure your quiz settings on the left and click Generate to get started.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Loading -->
+            <div class="panel" id="quiz-loading-panel" style="display:none;">
+              <div class="panel-header"><div class="panel-title">🧠 Quiz Area</div></div>
+              <div class="panel-body">
+                <div class="panel-loading" style="display:flex;">
+                  <div class="spinner"></div>
+                  <p class="spinner-text">Crafting your questions…</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quiz questions -->
+            <div id="quiz-active" style="display:none;">
+              <div class="panel" style="margin-bottom:16px;">
+                <div class="panel-header">
+                  <div class="panel-title">🧠 Quiz: Relational Algebra</div>
+                  <div class="quiz-score-pill" id="score-pill">0 / 5 answered</div>
+                </div>
+                <div class="panel-body" style="padding-bottom:8px;">
+                  <div class="quiz-progress-bar">
+                    <div class="quiz-progress-fill" id="quiz-progress" style="width:0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="questions-container"></div>
+
+              <div class="quiz-footer">
+                <div class="text-muted text-sm" id="answered-status">Answer all questions to submit</div>
+                <button class="btn btn-primary" id="submit-btn" onclick="submitQuiz()" disabled>
+                  Submit Quiz
+                </button>
+              </div>
+            </div>
+
+            <!-- Result card -->
+            <div class="result-card" id="result-card">
+              <div class="result-score-ring" id="score-ring">
+                <div class="result-score-inner" id="score-display">—</div>
+              </div>
+              <h2 style="margin-bottom:8px;" id="result-title">Good job!</h2>
+              <p id="result-msg">Keep practicing to improve your score.</p>
+              <div style="display:flex;gap:12px;justify-content:center;margin-top:28px;">
+                <button class="btn btn-primary" onclick="retryQuiz()">🔄 Try Again</button>
+                <button class="btn btn-secondary" onclick="generateQuiz()">New Quiz</button>
+                <a href="history.html" class="btn btn-secondary">Save to History</a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let questionCount = 5;
+    let answers = {};
+    let correctAnswers = {};
+
+    const QUESTIONS = [
+      {
+        q: "In relational algebra, which operation retrieves rows that satisfy a given condition?",
+        opts: ["Projection (π)", "Selection (σ)", "Union (∪)", "Join (⋈)"],
+        correct: 1
+      },
+      {
+        q: "Which normal form eliminates partial dependencies on a composite primary key?",
+        opts: ["First Normal Form (1NF)", "Second Normal Form (2NF)", "Third Normal Form (3NF)", "Boyce-Codd Normal Form (BCNF)"],
+        correct: 1
+      },
+      {
+        q: "A foreign key in a relation must reference a ______ in another relation.",
+        opts: ["Attribute", "Tuple", "Primary key", "Domain"],
+        correct: 2
+      },
+      {
+        q: "The Cartesian product of two relations with m and n tuples respectively produces how many tuples?",
+        opts: ["m + n", "m − n", "m × n", "m / n"],
+        correct: 2
+      },
+      {
+        q: "Which JOIN type returns all rows from both tables, filling NULLs where there is no match?",
+        opts: ["INNER JOIN", "LEFT JOIN", "RIGHT JOIN", "FULL OUTER JOIN"],
+        correct: 3
+      }
+    ];
+
+    function changeCount(delta) {
+      questionCount = Math.min(10, Math.max(1, questionCount + delta));
+      document.getElementById('count-val').textContent = questionCount;
+    }
+
+    function selectChip(el) {
+      el.closest('.option-chips').querySelectorAll('.option-chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function generateQuiz() {
+      answers = {};
+      correctAnswers = {};
+      document.getElementById('quiz-placeholder-panel').style.display = 'none';
+      document.getElementById('quiz-active').style.display = 'none';
+      document.getElementById('result-card').style.display = 'none';
+      document.getElementById('quiz-loading-panel').style.display = 'block';
+
+      const btn = document.getElementById('gen-quiz-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner spinner-sm" style="border-color:rgba(255,255,255,0.3);border-top-color:#fff;"></div> Generating…';
+
+      setTimeout(() => {
+        document.getElementById('quiz-loading-panel').style.display = 'none';
+        renderQuiz();
+        btn.disabled = false;
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Regenerate';
+      }, 2000);
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+      const letters = ['A','B','C','D'];
+
+      QUESTIONS.slice(0, questionCount).forEach((q, qi) => {
+        correctAnswers[qi] = q.correct;
+        const qEl = document.createElement('div');
+        qEl.className = 'quiz-q';
+        qEl.innerHTML = `
+          <div class="question-num">Question ${qi + 1} of ${questionCount}</div>
+          <div class="question-txt">${q.q}</div>
+          <div class="opts" id="opts-${qi}">
+            ${q.opts.map((o, oi) => `
+              <div class="opt" onclick="selectOption(${qi}, ${oi})" id="opt-${qi}-${oi}">
+                <div class="opt-letter">${letters[oi]}</div>
+                ${o}
+              </div>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(qEl);
+      });
+
+      document.getElementById('quiz-active').style.display = 'block';
+      updateProgress();
+    }
+
+    function selectOption(qi, oi) {
+      if (document.getElementById(`opt-${qi}-0`).classList.contains('locked')) return;
+      answers[qi] = oi;
+      document.querySelectorAll(`#opts-${qi} .opt`).forEach(o => o.classList.remove('selected'));
+      document.getElementById(`opt-${qi}-${oi}`).classList.add('selected');
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const total = Math.min(questionCount, QUESTIONS.length);
+      const answered = Object.keys(answers).length;
+      const pct = (answered / total) * 100;
+      document.getElementById('quiz-progress').style.width = pct + '%';
+      document.getElementById('score-pill').textContent = `${answered} / ${total} answered`;
+      document.getElementById('answered-status').textContent = answered === total ? 'All answered — ready to submit!' : `Answer all questions to submit`;
+      document.getElementById('submit-btn').disabled = answered < total;
+    }
+
+    function submitQuiz() {
+      const total = Math.min(questionCount, QUESTIONS.length);
+      let correct = 0;
+
+      for (let qi = 0; qi < total; qi++) {
+        const selected = answers[qi];
+        const right = correctAnswers[qi];
+        document.querySelectorAll(`#opts-${qi} .opt`).forEach(o => o.classList.add('locked'));
+        document.getElementById(`opt-${qi}-${right}`).classList.add('correct');
+        if (selected !== right) {
+          document.getElementById(`opt-${qi}-${selected}`)?.classList.add('wrong');
+        } else {
+          correct++;
+        }
+        document.getElementById(`opt-${qi}-${right}`).querySelector('.opt-letter').textContent = '✓';
+      }
+
+      setTimeout(() => showResult(correct, total), 800);
+    }
+
+    function showResult(correct, total) {
+      document.getElementById('quiz-active').style.display = 'none';
+      const card = document.getElementById('result-card');
+      card.style.display = 'block';
+
+      const pct = Math.round((correct / total) * 100);
+      const ring = document.getElementById('score-ring');
+      ring.style.setProperty('--pct', `${pct}%`);
+      document.getElementById('score-display').textContent = `${pct}%`;
+
+      const msgs = [
+        [0, 40, '😕 Keep Practicing', 'Review the material and try again — you\'ve got this!'],
+        [40, 70, '🙂 Decent Effort', 'You\'re getting there. Focus on the questions you missed.'],
+        [70, 90, '😊 Good Work!', `${correct}/${total} correct. Review the missed ones before your exam.`],
+        [90, 101, '🌟 Excellent!', `Outstanding! ${correct}/${total} correct — you really know this material.`],
+      ];
+
+      const [, , title, msg] = msgs.find(([lo, hi]) => pct >= lo && pct < hi);
+      document.getElementById('result-title').textContent = title;
+      document.getElementById('result-msg').textContent = msg;
+    }
+
+    function retryQuiz() {
+      document.getElementById('result-card').style.display = 'none';
+      renderQuiz();
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('open');
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('open');
+    }
+  </script>
+</body>
+</html>

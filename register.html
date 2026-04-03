@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — Académia</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      background: var(--paper);
+    }
+
+    .register-layout {
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      gap: 60px;
+      max-width: 960px;
+      width: 100%;
+      align-items: center;
+    }
+
+    /* ── Left copy ── */
+    .register-copy {}
+
+    .register-copy .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      margin-bottom: 40px;
+      transition: color var(--transition);
+    }
+
+    .register-copy .back-link:hover { color: var(--blue); }
+
+    .register-copy h1 { margin-bottom: 16px; }
+
+    .register-copy p {
+      font-size: 0.975rem;
+      color: var(--ink-muted);
+      max-width: 380px;
+      line-height: 1.72;
+      margin-bottom: 36px;
+    }
+
+    .plan-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue-pale);
+      border: 1px solid var(--blue-light);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      font-size: 0.85rem;
+      color: var(--blue);
+      font-weight: 500;
+    }
+
+    .plan-badge-icon { font-size: 1.1rem; }
+
+    .step-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 40px;
+    }
+
+    .step-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-mid);
+    }
+
+    .step-dot.active {
+      width: 24px;
+      border-radius: 4px;
+      background: var(--blue);
+    }
+
+    /* ── Form card ── */
+    .register-card {
+      background: var(--paper-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .register-card-header {
+      margin-bottom: 28px;
+    }
+
+    .register-card-header h2 {
+      font-size: 1.45rem;
+      margin-bottom: 4px;
+    }
+
+    .register-card-header p {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .input-icon-wrap {
+      position: relative;
+    }
+
+    .input-icon-wrap .form-input {
+      padding-left: 40px;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-ghost);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    .password-strength {
+      margin-top: 6px;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .strength-bar {
+      flex: 1;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--border);
+      transition: background 0.3s;
+    }
+
+    .strength-bar.filled-weak   { background: #e85d26; }
+    .strength-bar.filled-medium { background: var(--warning); }
+    .strength-bar.filled-strong { background: var(--success); }
+
+    .strength-label {
+      font-size: 0.72rem;
+      color: var(--ink-ghost);
+      min-width: 40px;
+      text-align: right;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      accent-color: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .checkbox-row a { color: var(--blue); font-weight: 500; }
+
+    .auth-alt-text {
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      margin-top: 20px;
+    }
+
+    .auth-alt-text a { color: var(--blue); font-weight: 500; }
+    .auth-alt-text a:hover { text-decoration: underline; }
+
+    @media (max-width: 800px) {
+      .register-layout {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .register-copy { text-align: center; }
+      .plan-badge { justify-content: center; }
+      .step-dots { justify-content: center; }
+      .register-copy p { margin: 0 auto 36px; }
+    }
+
+    @media (max-width: 480px) {
+      .register-card { padding: 28px 20px; }
+      .form-row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="register-layout">
+
+    <!-- Copy -->
+    <div class="register-copy fade-in">
+      <a href="index.html" class="back-link">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+        Back to home
+      </a>
+
+      <div class="nav-logo" style="margin-bottom:32px;">
+        <div class="nav-logo-mark">A</div>
+        Académia
+      </div>
+
+      <h1>Start your<br/><em style="font-style:italic;color:var(--blue);">free journey</em></h1>
+
+      <p>Create your account in under a minute and get instant access to AI-powered summarization, quiz generation, and your faculty's curated resources.</p>
+
+      <div class="plan-badge">
+        <span class="plan-badge-icon">🎁</span>
+        Free forever — no credit card required
+      </div>
+
+      <div class="step-dots">
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="register-card fade-in fade-in-delay-1">
+      <div class="register-card-header">
+        <h2>Create your account</h2>
+        <p>Fill in the details below to get started</p>
+      </div>
+
+      <form class="form-stack" onsubmit="handleRegister(event)">
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="first-name">First name</label>
+            <input type="text" id="first-name" class="form-input" placeholder="Ahmed" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="last-name">Last name</label>
+            <input type="text" id="last-name" class="form-input" placeholder="Ben Ali" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-email">University email</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">✉</span>
+            <input type="email" id="reg-email" class="form-input" placeholder="you@university.edu" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="faculty">Faculty / Department</label>
+          <select id="faculty" class="form-input form-select">
+            <option value="" disabled selected>Select your faculty</option>
+            <option>Engineering &amp; Technology</option>
+            <option>Computer Science</option>
+            <option>Medicine &amp; Health Sciences</option>
+            <option>Business &amp; Economics</option>
+            <option>Law</option>
+            <option>Sciences</option>
+            <option>Arts &amp; Humanities</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🔒</span>
+            <input
+              type="password"
+              id="reg-password"
+              class="form-input"
+              placeholder="At least 8 characters"
+              required
+              oninput="checkStrength(this.value)"
+            />
+          </div>
+          <div class="password-strength">
+            <div class="strength-bar" id="s1"></div>
+            <div class="strength-bar" id="s2"></div>
+            <div class="strength-bar" id="s3"></div>
+            <div class="strength-bar" id="s4"></div>
+            <span class="strength-label" id="strength-label">—</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirm-password">Confirm password</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="confirm-password" class="form-input" placeholder="Repeat your password" required />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" required />
+          I agree to Académia's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-full" id="register-btn" style="margin-top:6px;">
+          Create account
+        </button>
+
+      </form>
+
+      <p class="auth-alt-text">
+        Already have an account? <a href="login.html">Log in</a>
+      </p>
+    </div>
+
+  </div>
+
+  <script>
+    function checkStrength(val) {
+      const bars = [
+        document.getElementById('s1'),
+        document.getElementById('s2'),
+        document.getElementById('s3'),
+        document.getElementById('s4'),
+      ];
+      const label = document.getElementById('strength-label');
+
+      bars.forEach(b => {
+        b.className = 'strength-bar';
+      });
+
+      let score = 0;
+      if (val.length >= 6)  score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      const cls = score <= 1 ? 'filled-weak' : score === 2 ? 'filled-medium' : 'filled-strong';
+      const labels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+      for (let i = 0; i < score; i++) bars[i].classList.add(cls);
+      label.textContent = labels[score] || '—';
+      label.style.color = score <= 1 ? '#e85d26' : score === 2 ? 'var(--warning)' : 'var(--success)';
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const btn = document.getElementById('register-btn');
+      const p = document.getElementById('reg-password').value;
+      const c = document.getElementById('confirm-password').value;
+      if (p !== c) {
+        alert('Passwords do not match.');
+        return;
+      }
+      btn.innerHTML = '<div class="spinner spinner-sm" style="border-color:rgba(255,255,255,0.3);border-top-color:#fff;margin:0 auto;"></div>';
+      btn.disabled = true;
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 1400);
+    }
+  </script>
+
+</body>
+</html>

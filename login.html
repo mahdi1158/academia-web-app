@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log in — Académia</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .auth-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── Left panel ── */
+    .auth-visual {
+      background: var(--ink);
+      padding: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-visual-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    .auth-visual-blob {
+      position: absolute;
+      width: 500px;
+      height: 400px;
+      bottom: -10%;
+      right: -20%;
+      background: radial-gradient(ellipse, rgba(26,79,214,0.25) 0%, transparent 65%);
+      filter: blur(60px);
+    }
+
+    .auth-visual-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .auth-visual-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 60px;
+    }
+
+    .auth-visual h2 {
+      color: #fff;
+      font-size: 2rem;
+      line-height: 1.2;
+      margin-bottom: 18px;
+    }
+
+    .auth-visual p {
+      color: rgba(255,255,255,0.48);
+      font-size: 0.925rem;
+      line-height: 1.7;
+      max-width: 340px;
+    }
+
+    .auth-feature-list {
+      margin-top: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .auth-feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .auth-feature-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(26,79,214,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: var(--blue-mid);
+      flex-shrink: 0;
+    }
+
+    .auth-visual-footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .testimonial {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+    }
+
+    .testimonial-text {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.65;
+      font-style: italic;
+      margin-bottom: 14px;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .testimonial-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue) 0%, #6c3fc5 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .testimonial-name { font-size: 0.8rem; font-weight: 500; color: rgba(255,255,255,0.7); }
+    .testimonial-role { font-size: 0.72rem; color: rgba(255,255,255,0.32); }
+
+    /* ── Right panel ── */
+    .auth-form-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 40px;
+      background: var(--paper);
+    }
+
+    .auth-form-box {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .auth-form-header {
+      margin-bottom: 36px;
+    }
+
+    .auth-form-header h1 {
+      font-size: 1.9rem;
+      margin-bottom: 8px;
+    }
+
+    .auth-form-header p {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .input-icon-wrap {
+      position: relative;
+    }
+
+    .input-icon-wrap .form-input {
+      padding-left: 40px;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-ghost);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    .forgot-link {
+      font-size: 0.825rem;
+      color: var(--blue);
+      font-weight: 500;
+      transition: color var(--transition);
+      text-align: right;
+      display: block;
+      margin-top: -8px;
+    }
+
+    .forgot-link:hover { color: var(--blue-mid); }
+
+    .auth-alt-text {
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      margin-top: 24px;
+    }
+
+    .auth-alt-text a {
+      color: var(--blue);
+      font-weight: 500;
+    }
+
+    .auth-alt-text a:hover { text-decoration: underline; }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .auth-layout { grid-template-columns: 1fr; }
+      .auth-visual { display: none; }
+      .auth-form-panel { padding: 40px 24px; min-height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="auth-layout">
+
+    <!-- Visual Panel -->
+    <div class="auth-visual">
+      <div class="auth-visual-bg"></div>
+      <div class="auth-visual-blob"></div>
+
+      <div class="auth-visual-content">
+        <div class="auth-visual-logo">
+          <div class="nav-logo-mark">A</div>
+          Académia
+        </div>
+
+        <h2>Welcome back,<br/>keep learning.</h2>
+        <p>Your personalized AI study workspace is ready — summaries, quizzes, and resources all in one place.</p>
+
+        <div class="auth-feature-list">
+          <div class="auth-feature-item">
+            <div class="auth-feature-check">✓</div>
+            Instant AI summaries of any course content
+          </div>
+          <div class="auth-feature-item">
+            <div class="auth-feature-check">✓</div>
+            Auto-generated MCQ quizzes for self-testing
+          </div>
+          <div class="auth-feature-item">
+            <div class="auth-feature-check">✓</div>
+            Faculty-curated resource library
+          </div>
+          <div class="auth-feature-item">
+            <div class="auth-feature-check">✓</div>
+            Full study history &amp; progress tracking
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-visual-footer">
+        <div class="testimonial">
+          <p class="testimonial-text">"Académia cut my revision time in half. I paste my notes, get a summary, then quiz myself. It just works."</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">SA</div>
+            <div>
+              <div class="testimonial-name">Sarah A.</div>
+              <div class="testimonial-role">2nd Year, Computer Science</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Panel -->
+    <div class="auth-form-panel">
+      <div class="auth-form-box">
+
+        <div class="auth-form-header">
+          <h1>Log in</h1>
+          <p>Enter your credentials to access your workspace.</p>
+        </div>
+
+        <form class="form-stack" onsubmit="handleLogin(event)">
+
+          <div class="form-group">
+            <label class="form-label" for="email">Email address</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">✉</span>
+              <input
+                type="email"
+                id="email"
+                class="form-input"
+                placeholder="you@university.edu"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">🔒</span>
+              <input
+                type="password"
+                id="password"
+                class="form-input"
+                placeholder="Enter your password"
+                required
+              />
+            </div>
+            <a href="#" class="forgot-link">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" style="margin-top:4px;" id="login-btn">
+            Log in to Académia
+          </button>
+
+        </form>
+
+        <div class="divider-text" style="margin: 24px 0;">or</div>
+
+        <button class="btn btn-secondary btn-full" style="gap:10px;">
+          <span>🎓</span>
+          Continue with University SSO
+        </button>
+
+        <p class="auth-alt-text">
+          Don't have an account? <a href="register.html">Create one free</a>
+        </p>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('login-btn');
+      btn.innerHTML = '<div class="spinner spinner-sm" style="border-color:rgba(255,255,255,0.3);border-top-color:#fff;margin:0 auto;"></div>';
+      btn.disabled = true;
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 1200);
+    }
+  </script>
+
+</body>
+</html>

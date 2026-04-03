@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resources — Académia</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .resources-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .resources-header-bar h2 { font-size: 1.4rem; }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: var(--paper-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .search-bar:focus-within {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(26,79,214,0.1);
+    }
+
+    .search-icon {
+      padding: 0 12px;
+      font-size: 0.95rem;
+      color: var(--ink-ghost);
+    }
+
+    .search-bar input {
+      border: none;
+      background: transparent;
+      padding: 10px 14px 10px 0;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      color: var(--ink);
+      outline: none;
+      min-width: 220px;
+    }
+
+    .search-bar input::placeholder { color: var(--ink-ghost); }
+
+    /* ── Filter chips ── */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      padding: 7px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all var(--transition);
+      background: var(--paper-card);
+    }
+
+    .filter-chip.active {
+      border-color: var(--blue);
+      background: var(--blue-pale);
+      color: var(--blue);
+    }
+
+    .filter-chip:hover:not(.active) {
+      border-color: var(--border-mid);
+      color: var(--ink);
+    }
+
+    /* ── Featured resource banner ── */
+    .featured-resource {
+      background: linear-gradient(120deg, #0f1117 0%, #1e2b5e 100%);
+      border-radius: var(--radius-xl);
+      padding: 32px 36px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      margin-bottom: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .featured-resource::before {
+      content: '';
+      position: absolute;
+      width: 350px;
+      height: 280px;
+      right: -40px;
+      top: -60px;
+      background: radial-gradient(ellipse, rgba(26,79,214,0.25) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .featured-icon {
+      width: 64px;
+      height: 64px;
+      background: rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .featured-body {
+      flex: 1;
+      position: relative;
+      z-index: 1;
+    }
+
+    .featured-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 6px;
+    }
+
+    .featured-body h3 {
+      font-size: 1.15rem;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .featured-body p {
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.6;
+    }
+
+    .featured-actions {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-white-sm {
+      background: #fff;
+      color: var(--ink);
+      font-weight: 600;
+      height: 38px;
+      padding: 0 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      border: none;
+      transition: all var(--transition);
+    }
+
+    .btn-white-sm:hover {
+      background: var(--paper);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+    }
+
+    /* ── Resources grid ── */
+    .resources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .res-card {
+      background: var(--paper-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      transition: all var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .res-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+      border-color: var(--blue-light);
+    }
+
+    .res-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .res-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .res-icon-pdf   { background: #fdf0f0; }
+    .res-icon-video { background: #eaf7f1; }
+    .res-icon-link  { background: var(--blue-pale); }
+    .res-icon-doc   { background: var(--paper-warm); }
+
+    .res-info { flex: 1; min-width: 0; }
+
+    .res-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .res-author {
+      font-size: 0.8rem;
+      color: var(--ink-ghost);
+    }
+
+    .res-desc {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+
+    .res-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .res-meta { display: flex; align-items: center; gap: 8px; }
+
+    .res-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 100px;
+    }
+
+    .new-tag { background: var(--accent-soft); color: var(--accent); }
+
+    @media (max-width: 640px) {
+      .featured-resource { flex-direction: column; }
+      .featured-actions { flex-direction: row; }
+      .resources-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><div class="sidebar-logo-mark">A</div>Académia</div>
+      </div>
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">Workspace</span>
+        <a href="dashboard.html" class="nav-item"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>Dashboard</a>
+        <a href="summary.html" class="nav-item"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>Summarize</a>
+        <a href="quiz.html" class="nav-item"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>Generate Quiz</a>
+        <a href="resources.html" class="nav-item active"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>Resources<span class="nav-item-badge">3</span></a>
+        <span class="nav-section-label">History</span>
+        <a href="history.html" class="nav-item"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/></svg></span>History</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar">AB</div>
+          <div class="user-info"><div class="user-name">Ahmed Ben Ali</div><div class="user-role">Computer Science, L2</div></div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <div class="main-content">
+      <header class="app-header">
+        <div class="app-header-left">
+          <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+          <h2>Resources</h2>
+          <p>Faculty-curated study materials</p>
+        </div>
+        <div class="header-actions">
+          <a href="dashboard.html" class="btn btn-secondary btn-sm">← Dashboard</a>
+        </div>
+      </header>
+
+      <div class="page-body">
+
+        <!-- Header bar -->
+        <div class="resources-header-bar fade-in">
+          <h2>Study Materials</h2>
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Search resources…" oninput="filterResources(this.value)" />
+          </div>
+        </div>
+
+        <!-- Filter chips -->
+        <div class="filter-row fade-in fade-in-delay-1">
+          <span class="label" style="color:var(--ink-muted);">Filter:</span>
+          <button class="filter-chip active" onclick="setFilter(this, 'all')">All Resources</button>
+          <button class="filter-chip" onclick="setFilter(this, 'pdf')">📄 PDFs</button>
+          <button class="filter-chip" onclick="setFilter(this, 'video')">🎬 Videos</button>
+          <button class="filter-chip" onclick="setFilter(this, 'link')">🔗 Links</button>
+          <button class="filter-chip" onclick="setFilter(this, 'doc')">📖 Docs</button>
+        </div>
+
+        <!-- Featured -->
+        <div class="featured-resource fade-in fade-in-delay-2">
+          <div class="featured-icon">🏆</div>
+          <div class="featured-body">
+            <div class="featured-label">📌 Featured by Faculty</div>
+            <h3>Complete Algorithms & Data Structures Guide</h3>
+            <p>Prof. Karim's comprehensive reference — covers sorting, searching, graphs, and dynamic programming with worked examples. Highly recommended before midterms.</p>
+          </div>
+          <div class="featured-actions">
+            <button class="btn-white-sm">📥 Download PDF</button>
+            <span class="badge badge-blue" style="justify-content:center;">New</span>
+          </div>
+        </div>
+
+        <!-- Resources grid -->
+        <div class="resources-grid" id="resources-grid">
+
+          <!-- Card 1 -->
+          <div class="res-card" data-type="pdf">
+            <div class="res-card-top">
+              <div class="res-icon res-icon-pdf">📄</div>
+              <div class="res-info">
+                <div class="res-title">Relational Algebra — Lecture Slides</div>
+                <div class="res-author">Prof. Ben Soussia · Database Systems</div>
+              </div>
+            </div>
+            <p class="res-desc">Covers selection, projection, join operations, and set operations. Includes 15 solved exercises from past exams.</p>
+            <div class="res-footer">
+              <div class="res-meta">
+                <span class="badge badge-gray">PDF</span>
+                <span class="res-tag new-tag">New</span>
+                <span class="text-xs text-ghost">2.4 MB</span>
+              </div>
+              <a href="#" class="btn btn-ghost btn-sm">Download</a>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="res-card" data-type="video">
+            <div class="res-card-top">
+              <div class="res-icon res-icon-video">🎬</div>
+              <div class="res-info">
+                <div class="res-title">Quick Sort — Visual Explanation</div>
+                <div class="res-author">Prof. Karim · Algorithms</div>
+              </div>
+            </div>
+            <p class="res-desc">Step-by-step animated walkthrough of QuickSort with best, average, and worst case complexity analysis.</p>
+            <div class="res-footer">
+              <div class="res-meta">
+                <span class="badge badge-green">Video</span>
+                <span class="text-xs text-ghost">18 min</span>
+              </div>
+              <a href="#" class="btn btn-ghost btn-sm">Watch</a>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="res-card" data-type="link">
+            <div class="res-card-top">
+              <div class="res-icon res-icon-link">🔗</div>
+              <div class="res-info">
+                <div class="res-title">TCP/IP Protocol Suite — Interactive</div>
+                <div class="res-author">Prof. Zahra · Computer Networks</div>
+              </div>
+            </div>
+            <p class="res-desc">Interactive network simulator — visualize how packets travel through routers. Great for understanding OSI layers.</p>
+            <div class="res-footer">
+              <div class="res-meta">
+                <span class="badge badge-blue">Link</span>
+                <span class="res-tag new-tag">New</span>
+              </div>
+              <a href="#" class="btn btn-ghost btn-sm">Open →</a>
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="res-card" data-type="doc">
+            <div class="res-card-top">
+              <div class="res-icon res-icon-doc">📖</div>
+              <div class="res-info">
+                <div class="res-title">Operating Systems — Process States</div>
+                <div class="res-author">Prof. Amira · OS Fundamentals</div>
+              </div>
+            </div>
+            <p class="res-desc">Detailed notes on process lifecycle, PCB, context switching, and scheduling algorithms (FCFS, SJF, Round Robin).</p>
+            <div class="res-footer">
+              <div class="res-meta">
+                <span class="badge badge-gray">Doc</span>
+                <span class="text-xs text-ghost">Posted: 5 Apr</span>
+              </div>
+              <a href="#" class="btn btn-ghost btn-sm">Read</a>
+            </div>
+          </div>
+
+          <!-- Card 5 -->
+          <div class="res-card" data-type="pdf">
+            <div class="res-card-top">
+              <div class="res-icon res-icon-pdf">📄</div>
+              <div class="res-info">
+                <div class="res-title">Normalization — 3NF & BCNF Explained</div>
+                <div class="res-author">Prof. Ben Soussia · Database Systems</div>
+              </div>
+            </div>
+            <p class="res-desc">Clear explanation of functional dependencies, partial and transitive dependencies, with schema decomposition examples.</p>
+            <div class="res-footer">
+              <div class="res-meta">
+                <span class="badge badge-gray">PDF</span>
+                <span class="text-xs text-ghost">1.1 MB</span>
+              </div>
+              <a href="#" class="btn btn-ghost btn-sm">Download</a>
+            </div>
+          </div>
+
+          <!-- Card 6 -->
+          <div class="res-card" data-type="video">
+            <div class="res-card-top">
+              <div class="res-icon res-icon-video">🎬</div>
+              <div class="res-info">
+                <div class="res-title">Graph Traversal: BFS vs DFS</div>
+                <div class="res-author">Prof. Karim · Algorithms</div>
+              </div>
+            </div>
+            <p class="res-desc">Side-by-side animated comparison of Breadth-First Search and Depth-First Search on the same graph.</p>
+            <div class="res-footer">
+              <div class="res-meta">
+                <span class="badge badge-green">Video</span>
+                <span class="text-xs text-ghost">12 min</span>
+              </div>
+              <a href="#" class="btn btn-ghost btn-sm">Watch</a>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Empty state (hidden by default) -->
+        <div class="empty-state" id="empty-state" style="display:none;">
+          <div class="empty-state-icon">🔍</div>
+          <h3>No resources found</h3>
+          <p>Try a different search term or filter.</p>
+          <button class="btn btn-secondary btn-sm" onclick="clearSearch()">Clear search</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setFilter(el, type) {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+
+      const cards = document.querySelectorAll('.res-card');
+      let visible = 0;
+      cards.forEach(c => {
+        const show = type === 'all' || c.dataset.type === type;
+        c.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      document.getElementById('empty-state').style.display = visible === 0 ? 'flex' : 'none';
+    }
+
+    function filterResources(val) {
+      const query = val.toLowerCase();
+      const cards = document.querySelectorAll('.res-card');
+      let visible = 0;
+      cards.forEach(c => {
+        const text = c.innerText.toLowerCase();
+        const show = text.includes(query);
+        c.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      document.getElementById('empty-state').style.display = visible === 0 ? 'flex' : 'none';
+    }
+
+    function clearSearch() {
+      document.querySelector('.search-bar input').value = '';
+      filterResources('');
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('open');
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('open');
+    }
+  </script>
+</body>
+</html>
